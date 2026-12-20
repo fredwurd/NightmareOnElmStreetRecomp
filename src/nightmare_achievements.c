@@ -18,7 +18,7 @@
 #include <string.h>
 
 #ifndef NM_VERSION
-#define NM_VERSION "1.0.0"
+#define NM_VERSION "1.0.1"
 #endif
 
 #define NM_ACH_COUNT 10
