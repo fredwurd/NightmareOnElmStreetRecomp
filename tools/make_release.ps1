@@ -120,9 +120,9 @@ if ($objdump -and (Test-Path -LiteralPath $objdump)) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zipPath = Join-Path $out $archive
     $checkDir = Join-Path ([IO.Path]::GetTempPath()) ('nm-depcheck-' + [guid]::NewGuid().ToString('N'))
-    [IO.Compression.ZipFile]::ExtractToDirectory($zipPath, $checkDir)
     $sys32 = Join-Path $env:SystemRoot 'System32'
     try {
+        [IO.Compression.ZipFile]::ExtractToDirectory($zipPath, $checkDir)
         $queue = New-Object System.Collections.Queue
         $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
         $queue.Enqueue("$target.exe")
@@ -145,6 +145,9 @@ if ($objdump -and (Test-Path -LiteralPath $objdump)) {
             }
         }
         Write-Host ('Dependency check passed: ' + ($seen -join ', '))
+    } catch {
+        Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue
+        throw
     } finally {
         Remove-Item -LiteralPath $checkDir -Recurse -Force -ErrorAction SilentlyContinue
     }

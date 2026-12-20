@@ -11,8 +11,10 @@ set(NESRECOMP_CYCLE_SEEDS "${CMAKE_CURRENT_SOURCE_DIR}/cyc_seeds.txt" CACHE FILE
 set(NESRECOMP_HOST_COMPILER "" CACHE FILEPATH "Optional prebuilt host NESRecomp compiler")
 # Link the pinned static zlib copy instead of a system zlib1.dll, so the packaged
 # exe has no extra runtime DLL that the NESRecomp Windows packager does not copy.
-if(NOT DEFINED RECOMP_PERSISTENCE_ZLIB)
-    set(RECOMP_PERSISTENCE_ZLIB "BUNDLED" CACHE STRING "zlib provider: AUTO, SYSTEM or BUNDLED")
+set(RECOMP_PERSISTENCE_ZLIB "BUNDLED" CACHE STRING "zlib provider: AUTO, SYSTEM or BUNDLED")
+if(RECOMP_PERSISTENCE_ZLIB STREQUAL "AUTO")
+    # Migrate older build trees whose cached engine default was AUTO.
+    set(RECOMP_PERSISTENCE_ZLIB "BUNDLED" CACHE STRING "zlib provider: AUTO, SYSTEM or BUNDLED" FORCE)
 endif()
 
 find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
