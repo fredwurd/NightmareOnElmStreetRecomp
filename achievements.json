@@ -1,0 +1,19 @@
+{
+  "format": 1,
+  "game": "nightmare-on-elm-street",
+  "source": "events",
+  "console": "nes",
+  "versions": ">=1.0.0",
+  "achievements": [
+    { "id": 1, "title": "Welcome to Elm Street", "description": "Start a game.", "points": 5, "type": "progression", "icon": "flag", "event": "game_start" },
+    { "id": 2, "title": "Sweet Dreams", "description": "Fall into the Dream World.", "points": 10, "type": "progression", "icon": "moon", "event": "enter_dream" },
+    { "id": 3, "title": "Dream Warrior", "description": "Unlock your first Dream Warrior.", "points": 10, "type": "progression", "icon": "sparkles", "event": "first_warrior" },
+    { "id": 4, "title": "Dream Team", "description": "Unlock all three Dream Warriors.", "points": 25, "type": "progression", "icon": "magic", "event": "all_warriors" },
+    { "id": 5, "title": "Warrior Within", "description": "Transform into a Dream Warrior.", "points": 10, "type": "progression", "icon": "bolt", "event": "warrior_form" },
+    { "id": 6, "title": "Bone Collector", "description": "Collect 10 bones in one stage.", "points": 10, "type": "progression", "icon": "skull", "event": "bones_10" },
+    { "id": 7, "title": "Bone Dry", "description": "Collect 31 bones in one stage.", "points": 25, "type": "progression", "icon": "gem", "event": "bones_31" },
+    { "id": 8, "title": "No More Nightmares", "description": "Defeat a stage boss.", "points": 25, "type": "progression", "icon": "swords", "event": "boss_slain" },
+    { "id": 9, "title": "Elm Street High", "description": "Reach the final stage.", "points": 25, "type": "progression", "icon": "castle", "event": "final_stage" },
+    { "id": 10, "title": "Freddy's End", "description": "Beat the game.", "points": 50, "type": "win", "icon": "trophy:red", "event": "beat_game" }
+  ]
+}

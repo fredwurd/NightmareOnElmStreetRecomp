@@ -1,0 +1,4 @@
+[game]
+name = "A Nightmare on Elm Street"
+output_prefix = "nightmare-elm-street"
+cycle_accurate = true

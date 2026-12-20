@@ -1,0 +1,121 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "A Nightmare on Elm Street Recompiled",
+  "repo": "OWNER/nightmare-on-elm-street-recomp",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Your copy of A Nightmare on Elm Street (USA) for NES (.nes)",
+      "help": "The USA AxROM release. Payload CRC32 DA2CB59A.",
+      "formats": [{ "type": "file", "extensions": ["nes"] }],
+      "dumps": [
+        { "name": "A Nightmare on Elm Street (USA)", "crc32": "55E284DA", "size": 131088 }
+      ]
+    }
+  ],
+  "start": {
+    "program": ["NightmareOnElmStreetRecomp.exe"],
+    "args": ["{input:game}", "--config", "{data}/config.ini"],
+    "env": { "NESRECOMP_NO_LAUNCHER": "1" }
+  },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [{ "path": "{data}/config.ini" }],
+      "always": { "Launcher/SkipLauncher": "1" },
+      "new": {
+        "Display/WindowScale": "3",
+        "Display/Fullscreen": "1",
+        "Display/IntegerScale": "1",
+        "Display/LinearFilter": "0",
+        "Display/SharpFilter": "0",
+        "Display/VSync": "1",
+        "Audio/Enabled": "1",
+        "Audio/Volume": "100",
+        "Launcher/SkipLauncher": "1"
+      }
+    }
+  ],
+  "settings": [
+    {
+      "id": "display_mode",
+      "label": "Display mode",
+      "group": "Display",
+      "help": "Fullscreen renders at your display's resolution, up to 4K, at 60 FPS.",
+      "choices": [
+        { "label": "Borderless fullscreen (up to 4K)", "set": { "Display/Fullscreen": "1" } },
+        { "label": "Exclusive fullscreen", "set": { "Display/Fullscreen": "2" } },
+        { "label": "Windowed", "set": { "Display/Fullscreen": "0" } }
+      ],
+      "defaults": { "Display/Fullscreen": "1" }
+    },
+    {
+      "id": "window_scale",
+      "label": "Window size",
+      "group": "Display",
+      "help": "The game window's size in windowed mode.",
+      "when": { "Display/Fullscreen": "0" },
+      "choices": [
+        { "label": "2x (512 x 480)", "set": { "Display/WindowScale": "2" } },
+        { "label": "3x (768 x 720)", "set": { "Display/WindowScale": "3" } },
+        { "label": "4x (1024 x 960)", "set": { "Display/WindowScale": "4" } },
+        { "label": "5x (1280 x 1200)", "set": { "Display/WindowScale": "5" } },
+        { "label": "6x (1536 x 1440)", "set": { "Display/WindowScale": "6" } },
+        { "label": "8x (2048 x 1920)", "set": { "Display/WindowScale": "8" } }
+      ],
+      "defaults": { "Display/WindowScale": "3" }
+    },
+    {
+      "id": "vsync",
+      "label": "VSync",
+      "group": "Display",
+      "help": "Sync pictures to the display refresh for smooth 60 FPS play.",
+      "choices": [
+        { "label": "On", "set": { "Display/VSync": "1" } },
+        { "label": "Off", "set": { "Display/VSync": "0" } }
+      ],
+      "defaults": { "Display/VSync": "1" }
+    },
+    {
+      "id": "integer_scale",
+      "label": "Integer scaling",
+      "group": "Display",
+      "help": "Use whole-pixel steps so every game pixel stays sharp.",
+      "choices": [
+        { "label": "On", "set": { "Display/IntegerScale": "1" } },
+        { "label": "Off", "set": { "Display/IntegerScale": "0" } }
+      ],
+      "defaults": { "Display/IntegerScale": "1" }
+    },
+    {
+      "id": "filter",
+      "label": "Scaling filter",
+      "group": "Display",
+      "help": "Nearest keeps hard pixels. Sharp-bilinear smooths flat edges.",
+      "choices": [
+        { "label": "Nearest", "set": { "Display/LinearFilter": "0", "Display/SharpFilter": "0" } },
+        { "label": "Linear", "set": { "Display/LinearFilter": "1", "Display/SharpFilter": "0" } },
+        { "label": "Sharp-bilinear", "set": { "Display/LinearFilter": "0", "Display/SharpFilter": "1" } }
+      ],
+      "defaults": { "Display/LinearFilter": "0", "Display/SharpFilter": "0" }
+    },
+    {
+      "id": "volume",
+      "label": "Volume",
+      "group": "Audio",
+      "slider": { "key": "Audio/Volume", "min": 0, "max": 100, "step": 5, "format": "%d" },
+      "defaults": { "Audio/Volume": "100" }
+    }
+  ],
+  "folders": {
+    "saves": [{ "path": "{install}/saves" }]
+  },
+  "saves": [
+    "{data}/config.ini",
+    "{data}/achievements.txt",
+    "{install}/saves"
+  ]
+}

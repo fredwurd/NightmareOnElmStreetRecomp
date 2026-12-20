@@ -1,0 +1,26 @@
+# Original ROMs are never committed or shipped.
+*.nes
+*.fds
+*.unf
+*.unif
+
+# Build output and local packages.
+build/
+build_*/
+release/
+*.zip
+*.exe
+*.dll
+*.log
+*.wav
+*.bin
+*.pkl
+*.png
+!docs/*.png
+
+# Local tool state.
+.freebuff/
+.vs/
+.vscode/
+__pycache__/
+*.pyc
