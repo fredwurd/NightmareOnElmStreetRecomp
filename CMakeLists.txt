@@ -9,6 +9,11 @@ set(NESRECOMP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/nesrecomp" CACHE PATH "NESRecomp
 set(NESRECOMP_ROM "" CACHE FILEPATH "A Nightmare on Elm Street (USA) NES ROM (not distributed)")
 set(NESRECOMP_CYCLE_SEEDS "${CMAKE_CURRENT_SOURCE_DIR}/cyc_seeds.txt" CACHE FILEPATH "Cycle coverage seeds")
 set(NESRECOMP_HOST_COMPILER "" CACHE FILEPATH "Optional prebuilt host NESRecomp compiler")
+# Link the pinned static zlib copy instead of a system zlib1.dll, so the packaged
+# exe has no extra runtime DLL that the NESRecomp Windows packager does not copy.
+if(NOT DEFINED RECOMP_PERSISTENCE_ZLIB)
+    set(RECOMP_PERSISTENCE_ZLIB "BUNDLED" CACHE STRING "zlib provider: AUTO, SYSTEM or BUNDLED")
+endif()
 
 find_package(Python3 3.11 REQUIRED COMPONENTS Interpreter)
 
