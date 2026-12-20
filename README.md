@@ -86,7 +86,7 @@ RecompLauncher's hosted achievements list format does not list NES yet. This gam
 Prerequisites: Git, CMake 3.20+, Python 3.11+, and MSYS2 with `mingw-w64-ucrt-x86_64-gcc`, `mingw-w64-ucrt-x86_64-ninja` and `mingw-w64-ucrt-x86_64-SDL2` (or MSVC with vcpkg SDL2).
 
 ```bash
-git clone --recursive https://github.com/OWNER/nightmare-on-elm-street-recomp.git
+git clone --recursive https://github.com/fredwurd/NightmareOnElmStreetRecomp.git
 cd nightmare-on-elm-street-recomp
 cmake -S . -B build_release -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DNESRECOMP_ROM="C:/path/to/Nightmare on Elm Street, A (USA).nes" \

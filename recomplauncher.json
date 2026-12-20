@@ -2,7 +2,7 @@
   "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
   "format": 1,
   "name": "A Nightmare on Elm Street Recompiled",
-  "repo": "OWNER/nightmare-on-elm-street-recomp",
+  "repo": "fredwurd/NightmareOnElmStreetRecomp",
   "inputs": [
     {
       "id": "game",
