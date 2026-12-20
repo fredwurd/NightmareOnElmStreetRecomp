@@ -10,6 +10,7 @@ A native static recompilation of **A Nightmare on Elm Street (USA)** for the NES
 - **Up to 4K at 60 FPS**: borderless fullscreen renders at your display resolution (3840 x 2160 on a 4K display) with VSync. Windowed sizes from 2x to 8x; integer scaling, nearest/linear/sharp-bilinear filters.
 - **Cheats menu**: seven cheats in the in-game menu (Escape or controller RB, then **Cheats**), matching the classic Game Genie / Action Replay effects.
 - **Achievements**: 10 achievements tracked locally with unlock toasts and saved under the game's data folder. The same unlocks fire Recomp Achievements events (`achievements.json`).
+- **Controller support**: Xbox, DualSense and Switch Pro controllers work out of the box, plus any other SDL game controller. Controllers can be hot-plugged and used together for up to 4 players (player 1 uses the keyboard and the first controller; players 2 to 4 use controllers 2 to 4).
 - **4-player support**: the game's four-player mode is enabled; configure seats in recomp-ui's Controls page or `config.ini`. Cheats and achievement checks use each seat's own active flags and work in 1 to 4 player games.
 - **Save states and rewind**: F7 opens the 12-slot state browser with thumbnails; F8 opens rewind. The in-game menu has the same actions.
 
@@ -26,19 +27,23 @@ A native static recompilation of **A Nightmare on Elm Street (USA)** for the NES
 
 ## Controls
 
-| Action | Keyboard | Controller |
-| --- | --- | --- |
-| D-pad | Arrow keys | D-pad / left stick |
-| A / B | Z / X | A / X |
-| Select / Start | Backslash / Return | Back / Start |
-| In-game menu | Escape | RB |
-| Fullscreen | F11 or Alt+Enter | - |
-| Fast-forward (hold) | Tab | RT |
-| Screenshot | F12 | - |
-| Save states browser | F7 | Back + left stick click |
-| Rewind | F8 | Back + right stick click |
+Controllers use SDL's game-controller names, so the same physical buttons work on every supported pad. The NES pad buttons follow their physical positions: A is the bottom face button, B is the face button to its left.
 
-All bindings can be changed in recomp-ui's Controls page (open the recomp-ui launcher by starting the game without `NESRECOMP_NO_LAUNCHER=1` and without `SkipLauncher=1` in `config.ini`).
+| NES action | Keyboard | Xbox | DualSense | Switch Pro |
+| --- | --- | --- | --- | --- |
+| D-pad | Arrow keys | D-pad | D-pad | D-pad |
+| A | Z | A (bottom) | Cross (bottom) | B (bottom) |
+| B | X | X (left) | Square (left) | Y (left) |
+| Select | Backslash | View | Create | Minus |
+| Start | Return | Menu | Options | Plus |
+| In-game menu | Escape | RB | R1 | R |
+| Fast-forward (hold) | Tab | RT | R2 | ZR |
+| Save states browser | F7 | View + L3 | Create + L3 | Minus + L3 |
+| Rewind | F8 | View + R3 | Create + R3 | Minus + R3 |
+| Fullscreen | F11 or Alt+Enter | - | - | - |
+| Screenshot | F12 | - | - | - |
+
+`L3` and `R3` are stick clicks. Plug in controllers at any time. Player 1 reads the keyboard and the first free controller, Player 2 reads the next controller, and Players 3 and 4 follow in order. The default gamepad map is set by the game profile and saved in `[Gamepad.Player1]` to `[Gamepad.Player4]` and `[Gamepad.Shortcuts]` in `config.ini`. To change a pad button, edit those sections, or open recomp-ui's Controls page by starting the game without `NESRECOMP_NO_LAUNCHER=1` and without `SkipLauncher=1` in `config.ini`.
 
 ## Cheats
 

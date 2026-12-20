@@ -14,6 +14,7 @@
 #include "nightmare_achievements.h"
 
 #ifdef CYC_WITH_RECOMP_UI
+#include "cyc_input.h"
 #include "cyc_ui.h"
 #include "recomp_runtime_ui.h"
 #endif
@@ -175,6 +176,25 @@ static bool option(void *ctx, const char *name, const char *value)
 }
 
 #ifdef CYC_WITH_RECOMP_UI
+/*
+ * Controller defaults. SDL's game-controller layer gives the same names to
+ * the same physical buttons on Xbox, DualSense and Switch Pro pads:
+ *   NES A = bottom face button (Xbox A, DualSense Cross, Switch Pro B)
+ *   NES B = left face button   (Xbox X, DualSense Square, Switch Pro Y)
+ *   Select = Back/Create/Minus, Start = Start/Options/Plus, D-pad = D-pad.
+ * Menu and shortcuts use the shoulder button, trigger and stick-click combos.
+ * Players 1 to 4 use the first to fourth connected controllers.
+ */
+static const CycInputProfile k_input_profile = {
+    .id = "nightmare-on-elm-street",
+    .shortcut_pad = {
+        [CYC_SC_MENU] = "rightshoulder",
+        [CYC_SC_FAST_FORWARD] = "righttrigger+",
+        [CYC_SC_STATE_MENU] = "back+leftstick",
+        [CYC_SC_REWIND] = "back+rightstick",
+    },
+};
+
 #define NM_MENU_MAX_ITEMS (CH_COUNT + 1 + 16)
 static const char *const k_warrior_choices[] = { "Normal", "Shadow Warrior", "Necromancer", "Acrobat" };
 static const int k_warrior_values[] = { 0, 1, 2, 3 };
@@ -290,6 +310,7 @@ const CycHostExtras *cyc_host_extras(void)
     s_extras.menu_items = s_menu_items;
     s_extras.menu_item_count = s_menu_item_count;
     s_extras.menu_callbacks = &k_menu_callbacks;
+    s_extras.input_profile = &k_input_profile;
 #endif
     return &s_extras;
 }
