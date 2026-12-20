@@ -27,7 +27,7 @@ A native static recompilation of **A Nightmare on Elm Street (USA)** for the NES
 
 ## Controls
 
-Controllers use SDL's game-controller names, so the same physical buttons work on every supported pad. The NES pad buttons follow their physical positions: A is the bottom face button, B is the face button to its left.
+Controllers use SDL's game-controller names, so the same physical buttons work on every supported pad. The NES pad buttons follow their physical positions: A is the bottom face button, B is the face button to its left. On a Switch Pro pad this means the button labelled B is NES A and the button labelled Y is NES B. To use the printed Switch Pro labels instead, set `a = b` and `b = a` under `[Gamepad.Player1]` to `[Gamepad.Player4]` in `config.ini`.
 
 | NES action | Keyboard | Xbox | DualSense | Switch Pro |
 | --- | --- | --- | --- | --- |
@@ -43,11 +43,11 @@ Controllers use SDL's game-controller names, so the same physical buttons work o
 | Fullscreen | F11 or Alt+Enter | - | - | - |
 | Screenshot | F12 | - | - | - |
 
-`L3` and `R3` are stick clicks. Plug in controllers at any time. Player 1 reads the keyboard and the first free controller, Player 2 reads the next controller, and Players 3 and 4 follow in order. The default gamepad map is set by the game profile and saved in `[Gamepad.Player1]` to `[Gamepad.Player4]` and `[Gamepad.Shortcuts]` in `config.ini`. To change a pad button, edit those sections, or open recomp-ui's Controls page by starting the game without `NESRECOMP_NO_LAUNCHER=1` and without `SkipLauncher=1` in `config.ini`.
+`L3` and `R3` are stick clicks. Plug in controllers at any time. Player 1 reads the keyboard and the first free controller, Player 2 reads the next controller, and Players 3 and 4 follow in order. NESRecomp supplies the default NES pad map (`a` and `x` face buttons, Back/Start, D-pad), and the game profile sets the controller shortcut pads. They are saved in `[Gamepad.Player1]` to `[Gamepad.Player4]` and `[Gamepad.Shortcuts]` in `config.ini` when the game writes that file. To change a pad button, edit those sections, or open recomp-ui's Controls page by starting the game directly (not through RecompLauncher) with `NESRECOMP_NO_LAUNCHER` unset and with `SkipLauncher = 0` under `[Launcher]` in `config.ini`.
 
 ## Cheats
 
-Open the in-game menu (**Escape** or **RB**) and select **Cheats**. Cheats are saved in `[Game]` of `config.ini`. Using a cheat marks the session as casual for Recomp Achievements and pauses local achievement unlocks.
+Open the in-game menu (**Escape**, or **RB** on Xbox, **R1** on DualSense, **R** on Switch Pro) and select **Cheats**. Cheats are saved in `[Game]` of `config.ini`. Using a cheat marks the session as casual for Recomp Achievements and pauses local achievement unlocks.
 
 | Menu row | Effect | RAM address |
 | --- | --- | --- |
