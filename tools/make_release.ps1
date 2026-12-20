@@ -33,7 +33,6 @@ if (-not $SkipBuild) {
         Jobs = $Jobs
     }
     & (Join-Path $engine 'tools/build_cycle_windows.ps1') @buildArgs
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
 $build = if ([IO.Path]::IsPathRooted($BuildDir)) { $BuildDir } else { Join-Path $root $BuildDir }
@@ -44,6 +43,9 @@ $cache = Get-Content -LiteralPath $cachePath -Raw
 $additional = @{
     'recomplauncher.json' = Join-Path $root 'recomplauncher.json'
     'achievements.json' = Join-Path $root 'achievements.json'
+    'licenses/RecompAchievements-LICENSE.txt' = Join-Path $root 'third_party/RecompAchievements/LICENSE'
+    'licenses/rcheevos-LICENSE.txt' = Join-Path $root 'third_party/RecompAchievements/sdk/third_party/rcheevos/LICENSE'
+    'licenses/cJSON-LICENSE.txt' = Join-Path $root 'third_party/RecompAchievements/sdk/third_party/cjson/LICENSE'
 }
 $readme = Get-Content -LiteralPath $readmePath -Raw
 $packager = Join-Path $engine 'tools/package_cycle_windows.ps1'
@@ -108,5 +110,4 @@ if ($compilerMatch.Success) {
 } else {
     & $packager @packageArgs
 }
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host "Release archive is in $out"

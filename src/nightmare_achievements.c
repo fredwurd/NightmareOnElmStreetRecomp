@@ -22,7 +22,6 @@
 #endif
 
 #define NM_ACH_COUNT 10
-#define NM_ACH_ALL ((1u << NM_ACH_COUNT) - 1u)
 
 static const NmAchievement k_ach[NM_ACH_COUNT] = {
     { 1,  "game_start",    "Welcome to Elm Street", "Start a game.",                         5,  "progression" },
@@ -41,13 +40,12 @@ static bool s_inited;
 static bool s_casual;
 static bool s_primed;
 static bool s_saw_boss;
-static uint32_t s_unlocked;
-static uint32_t s_blocked;
-static uint32_t s_event_sent;
+static uint16_t s_unlocked;
+static uint16_t s_event_sent;
 static uint8_t s_prev_0104;
 static uint8_t s_prev_06a2;
+static uint8_t s_boss_stage;
 static int s_toast_frames;
-static unsigned s_frame;
 static char s_path[1024];
 
 static void resolve_path(void)
@@ -75,7 +73,7 @@ static void load_progress(void)
         while (*p == ' ' || *p == '\t') ++p;
         if (*p == '#' || *p == '\n' || *p == '\r' || !*p) continue;
         long id = strtol(p, NULL, 10);
-        if (id >= 1 && id <= NM_ACH_COUNT) s_unlocked |= 1u << (unsigned)(id - 1);
+        if (id >= 1 && id <= NM_ACH_COUNT) s_unlocked |= (uint16_t)(1u << (unsigned)(id - 1));
     }
     fclose(f);
 }
@@ -117,15 +115,12 @@ static void trigger(int index, bool blocked)
 {
     if (index < 0 || index >= NM_ACH_COUNT) return;
     const NmAchievement *a = &k_ach[index];
-    uint32_t bit = 1u << (unsigned)index;
+    uint16_t bit = (uint16_t)(1u << (unsigned)index);
     if (!(s_event_sent & bit)) {
         s_event_sent |= bit;
         rl_ach_event(a->event);
     }
-    if (blocked) {
-        s_blocked |= bit;
-        return;
-    }
+    if (blocked) return;
     if (s_unlocked & bit) return;
     s_unlocked |= bit;
     save_progress();
@@ -158,9 +153,9 @@ void nm_ach_reset_state(void)
 {
     s_primed = false;
     s_saw_boss = false;
+    s_boss_stage = 0;
     s_prev_0104 = 0;
     s_prev_06a2 = 0;
-    s_frame = 0;
 }
 
 void nm_ach_mark_casual(void)
@@ -193,9 +188,12 @@ void nm_ach_frame(const uint8_t *ram, bool gameplay, bool cheats_active)
             trigger(4, blocked);                                         /* warrior_form */
         if (ram[0x06EB] >= 10) trigger(5, blocked);                      /* bones_10 */
         if (ram[0x06EB] >= 31) trigger(6, blocked);                      /* bones_31 */
-        if (ram[0x0113] >= 0x10) s_saw_boss = true;
+        if (ram[0x0113] >= 0x10) {
+            if (!s_saw_boss) s_boss_stage = ram[0x06EF];
+            s_saw_boss = true;
+        }
         if (s_saw_boss && ram[0x0113] == 0) {                            /* boss_slain */
-            trigger(7, blocked);
+            if (ram[0x06EF] == s_boss_stage) trigger(7, blocked);
             s_saw_boss = false;
         }
         if (ram[0x06EF] == 0x10) trigger(8, blocked);                    /* final_stage */
@@ -207,7 +205,6 @@ void nm_ach_frame(const uint8_t *ram, bool gameplay, bool cheats_active)
     if (ram[0x06EF] == 0x10 && ram[0x0104] > s_prev_0104) trigger(9, blocked); /* beat_game */
     s_prev_0104 = ram[0x0104];
     s_prev_06a2 = ram[0x06A2];
-    ++s_frame;
 }
 
 int nm_ach_count(void) { return NM_ACH_COUNT; }
@@ -222,12 +219,4 @@ bool nm_ach_unlocked(int index)
 {
     if (index < 0 || index >= NM_ACH_COUNT) return false;
     return (s_unlocked & (1u << (unsigned)index)) != 0;
-}
-
-int nm_ach_unlocked_count(void)
-{
-    uint32_t v = s_unlocked & NM_ACH_ALL;
-    int n = 0;
-    while (v) { n += (int)(v & 1u); v >>= 1; }
-    return n;
 }

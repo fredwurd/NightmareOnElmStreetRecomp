@@ -20,4 +20,3 @@ void nm_ach_mark_casual(void);
 int nm_ach_count(void);
 const NmAchievement *nm_ach_get(int index);
 bool nm_ach_unlocked(int index);
-int nm_ach_unlocked_count(void);

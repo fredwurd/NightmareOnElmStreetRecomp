@@ -10,7 +10,7 @@ A native static recompilation of **A Nightmare on Elm Street (USA)** for the NES
 - **Up to 4K at 60 FPS**: borderless fullscreen renders at your display resolution (3840 x 2160 on a 4K display) with VSync. Windowed sizes from 2x to 8x; integer scaling, nearest/linear/sharp-bilinear filters.
 - **Cheats menu**: seven cheats in the in-game menu (Escape or controller RB, then **Cheats**), matching the classic Game Genie / Action Replay effects.
 - **Achievements**: 10 achievements tracked locally with unlock toasts and saved under the game's data folder. The same unlocks fire Recomp Achievements events (`achievements.json`).
-- **4-player support**: the game's four-player mode is enabled; configure seats in recomp-ui's Controls page or `config.ini`.
+- **4-player support**: the game's four-player mode is enabled; configure seats in recomp-ui's Controls page or `config.ini`. Cheats and achievement checks use each seat's own active flags and work in 1 to 4 player games.
 - **Save states and rewind**: F7 opens the 12-slot state browser with thumbnails; F8 opens rewind. The in-game menu has the same actions.
 
 ## Requirements
@@ -72,7 +72,9 @@ Command-line switches for testing: `--cheat inf-zzz` (repeatable; ids: `inf-zzz`
 | 9 | Elm Street High | Reach the final stage | 25 |
 | 10 | Freddy's End | Beat the game | 50 |
 
-Unlocks are saved in `achievements.txt` (`RECOMPLAUNCHER_DATA` when set, otherwise beside the executable). The in-game menu's **Achievements** section lists each one as Off or On. `achievements.json` is an events list for Recomp Achievements; the game fires the matching events and also calls `rl_ach_casual("cheats")` when a cheat is used.
+Unlocks are saved in `achievements.txt`: under `{data}` when RecompLauncher starts the game, otherwise in the current working directory. The in-game menu's **Achievements** section lists each one as Off or On.
+
+RecompLauncher's hosted achievements list format does not list NES yet. This game therefore tracks all 10 achievements locally now, and also fires the matching Recomp Achievements events through `achievements.json` (and `rl_ach_casual("cheats")` when a cheat is used) for when NES lists are supported.
 
 ## Build from source
 
@@ -93,7 +95,7 @@ Packaging for RecompLauncher (release profile, Windows x64):
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/make_release.ps1 -Rom "C:\path\to\Nightmare on Elm Street, A (USA).nes"
 ```
 
-The packager refuses quick builds, ROMs and player data in the archive. It copies `recomplauncher.json`, `achievements.json`, `README.md` and `boxart.jpg` beside the executable.
+The packager refuses quick builds, ROMs and player data in the archive. It writes `README.txt` from `README.md`, adds `recomplauncher.json` and `achievements.json`, and includes the box art as `assets/img/boxart.tga`.
 
 ## Repository layout
 

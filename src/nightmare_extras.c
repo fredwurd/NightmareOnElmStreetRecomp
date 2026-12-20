@@ -33,17 +33,21 @@ enum {
     CH_COUNT
 };
 
-static const char *const k_cheat_keys[CH_COUNT] = {
-    "CheatInfZzz", "CheatInfLives", "CheatInvincible", "CheatInfHealth",
-    "CheatAllWarriors", "CheatOneHitBosses", "CheatMaxBones"
-};
-static const char *const k_cheat_ids[CH_COUNT] = {
-    "inf-zzz", "inf-lives", "invincible", "inf-health",
-    "all-warriors", "one-hit-bosses", "max-bones"
-};
-static const char *const k_cheat_menu_keys[CH_COUNT] = {
-    "nm.cheat.inf_zzz", "nm.cheat.inf_lives", "nm.cheat.invincible", "nm.cheat.inf_health",
-    "nm.cheat.all_warriors", "nm.cheat.one_hit_bosses", "nm.cheat.max_bones"
+typedef struct NmCheatInfo {
+    const char *key;   /* config.ini [Game] key */
+    const char *id;    /* --cheat value and menu key suffix */
+    const char *label; /* menu label */
+    const char *desc;  /* menu description */
+} NmCheatInfo;
+
+static const NmCheatInfo k_cheats[CH_COUNT] = {
+    { "CheatInfZzz",       "inf-zzz",        "Infinite Zzz",        "Keep the sleep meter full in the normal world." },
+    { "CheatInfLives",     "inf-lives",      "Infinite Lives",      "Keep every active player at 9 lives." },
+    { "CheatInvincible",   "invincible",     "Invincible",          "Hold the invulnerability timer on (Action Replay 06BA:52)." },
+    { "CheatInfHealth",    "inf-health",     "Infinite Health",     "Reset the hit counter every frame (Action Replay 010A:00)." },
+    { "CheatAllWarriors",  "all-warriors",   "All Dream Warriors",  "Unlock Shadow Warrior, Necromancer and Acrobat (06BE:07)." },
+    { "CheatOneHitBosses", "one-hit-bosses", "One-Hit Bosses",      "Keep Freddy and stage boss HP at zero." },
+    { "CheatMaxBones",     "max-bones",      "Bones Ready (31)",    "Keep the stage bone counter at 31." },
 };
 
 static bool s_cheats[CH_COUNT];
@@ -57,16 +61,25 @@ static bool any_cheat_active(void)
     return false;
 }
 
+/* $06EC/$0699/$069A-$069D: game is running and at least one seat is still in play. */
 static bool gameplay_active(const uint8_t *ram)
 {
-    return ram[0x06EC] != 0 && ram[0x0699] == 1 && ram[0x069A] == 0;
+    if (ram[0x06EC] == 0 || ram[0x0699] != 1) return false;
+    for (int p = 0; p < 4; ++p)
+        if (ram[0x069A + p] == 0) return true;
+    return false;
+}
+
+static bool seat_active(const uint8_t *ram, int p)
+{
+    return ram[0x069A + p] == 0;
 }
 
 static void apply_cheats(const uint8_t *ram)
 {
     if (!gameplay_active(ram)) return;
     for (int p = 0; p < 4; ++p) {
-        if (ram[0x069A + p] != 0) continue; /* seat not in this game */
+        if (!seat_active(ram, p)) continue;
         if (s_cheats[CH_INF_ZZZ] && ram[0x06A2] == 0 && ram[0x06C8 + p] < 0x0A)
             cyc_mod_poke((uint16_t)(0x06C8 + p), 0x0A);
         if (s_cheats[CH_INF_LIVES] && ram[0x0139 + p] < 9)
@@ -118,7 +131,7 @@ static void load_setting(void *ctx, const char *key, const char *value)
     (void)ctx;
     if (!key || !value) return;
     for (int i = 0; i < CH_COUNT; ++i)
-        if (!strcmp(key, k_cheat_keys[i])) { s_cheats[i] = atoi(value) != 0; return; }
+        if (!strcmp(key, k_cheats[i].key)) { s_cheats[i] = atoi(value) != 0; return; }
     if (!strcmp(key, "WarriorForm")) {
         int v = atoi(value);
         s_warrior_form = v < 0 ? 0 : v > 3 ? 3 : v;
@@ -129,7 +142,7 @@ static void save_settings(void *ctx, FILE *f)
 {
     (void)ctx;
     for (int i = 0; i < CH_COUNT; ++i)
-        fprintf(f, "%s = %d\n", k_cheat_keys[i], s_cheats[i] ? 1 : 0);
+        fprintf(f, "%s = %d\n", k_cheats[i].key, s_cheats[i] ? 1 : 0);
     fprintf(f, "WarriorForm = %d\n", s_warrior_form);
 }
 
@@ -147,7 +160,7 @@ static bool option(void *ctx, const char *name, const char *value)
     if (!strcmp(name, "--cheat")) {
         if (!value) return false;
         for (int i = 0; i < CH_COUNT; ++i)
-            if (!strcmp(value, k_cheat_ids[i])) { s_cheats[i] = true; return true; }
+            if (!strcmp(value, k_cheats[i].id)) { s_cheats[i] = true; return true; }
         return false;
     }
     if (!strcmp(name, "--warrior-form")) {
@@ -162,42 +175,61 @@ static bool option(void *ctx, const char *name, const char *value)
 }
 
 #ifdef CYC_WITH_RECOMP_UI
+#define NM_MENU_MAX_ITEMS (CH_COUNT + 1 + 16)
 static const char *const k_warrior_choices[] = { "Normal", "Shadow Warrior", "Necromancer", "Acrobat" };
 static const int k_warrior_values[] = { 0, 1, 2, 3 };
 
-static const RecompRuntimeUiItem k_menu_items[] = {
-    { "nm.cheat.inf_zzz", "Cheats", "Infinite Zzz", "Keep the sleep meter full in the normal world.", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.cheat.inf_lives", "Cheats", "Infinite Lives", "Keep every active player at 9 lives.", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.cheat.invincible", "Cheats", "Invincible", "Hold the invulnerability timer on (Action Replay 06BA:52).", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.cheat.inf_health", "Cheats", "Infinite Health", "Reset the hit counter every frame (Action Replay 010A:00).", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.cheat.all_warriors", "Cheats", "All Dream Warriors", "Unlock Shadow Warrior, Necromancer and Acrobat (06BE:07).", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.cheat.one_hit_bosses", "Cheats", "One-Hit Bosses", "Keep Freddy and stage boss HP at zero.", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.cheat.max_bones", "Cheats", "Bones Ready (31)", "Keep the stage bone counter at 31.", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.warrior_form", "Cheats", "Warrior Form (P1)", "Force the first player's Dream Warrior form.", RECOMP_RUNTIME_UI_CHOICE, 0, 3, 1, k_warrior_choices, 4, k_warrior_values },
-    { "nm.ach.0", "Achievements", "Welcome to Elm Street", "5 points - Start a game.", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.ach.1", "Achievements", "Sweet Dreams", "10 points - Fall into the Dream World.", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.ach.2", "Achievements", "Dream Warrior", "10 points - Unlock your first Dream Warrior.", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.ach.3", "Achievements", "Dream Team", "25 points - Unlock all three Dream Warriors.", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.ach.4", "Achievements", "Warrior Within", "10 points - Transform into a Dream Warrior.", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.ach.5", "Achievements", "Bone Collector", "10 points - Collect 10 bones in one stage.", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.ach.6", "Achievements", "Bone Dry", "25 points - Collect 31 bones in one stage.", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.ach.7", "Achievements", "No More Nightmares", "25 points - Defeat a stage boss.", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.ach.8", "Achievements", "Elm Street High", "25 points - Reach the final stage.", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-    { "nm.ach.9", "Achievements", "Freddy's End", "50 points - Beat the game.", RECOMP_RUNTIME_UI_BOOL, 0, 1, 1, NULL, 0, NULL },
-};
+static RecompRuntimeUiItem s_menu_items[NM_MENU_MAX_ITEMS];
+static size_t s_menu_item_count;
+static bool s_menu_built;
+static char s_cheat_menu_keys[CH_COUNT][48];
+static char s_ach_menu_keys[16][16];
+static char s_ach_menu_descs[16][160];
 
-static int cheat_index(const char *key)
+static int cheat_index_by_menu_key(const char *key)
 {
+    if (!key || strncmp(key, "nm.cheat.", 9) != 0) return -1;
     for (int i = 0; i < CH_COUNT; ++i)
-        if (!strcmp(key, k_cheat_menu_keys[i])) return i;
+        if (!strcmp(key + 9, k_cheats[i].id)) return i;
     return -1;
+}
+
+static void build_menu_items(void)
+{
+    if (s_menu_built) return;
+    s_menu_built = true;
+    size_t n = 0;
+    for (int i = 0; i < CH_COUNT; ++i) {
+        snprintf(s_cheat_menu_keys[i], sizeof s_cheat_menu_keys[i], "nm.cheat.%s", k_cheats[i].id);
+        s_menu_items[n++] = (RecompRuntimeUiItem){
+            .key = s_cheat_menu_keys[i], .section = "Cheats", .label = k_cheats[i].label,
+            .description = k_cheats[i].desc, .type = RECOMP_RUNTIME_UI_BOOL,
+            .minimum = 0, .maximum = 1, .step = 1 };
+    }
+    s_menu_items[n++] = (RecompRuntimeUiItem){
+        .key = "nm.warrior_form", .section = "Cheats", .label = "Warrior Form (P1)",
+        .description = "Force the first player's Dream Warrior form.",
+        .type = RECOMP_RUNTIME_UI_CHOICE, .minimum = 0, .maximum = 3, .step = 1,
+        .choices = k_warrior_choices, .choice_count = 4, .choice_values = k_warrior_values };
+    int ach_count = nm_ach_count();
+    if (ach_count > 16) ach_count = 16;
+    for (int i = 0; i < ach_count; ++i) {
+        const NmAchievement *a = nm_ach_get(i);
+        snprintf(s_ach_menu_keys[i], sizeof s_ach_menu_keys[i], "nm.ach.%d", i);
+        snprintf(s_ach_menu_descs[i], sizeof s_ach_menu_descs[i], "%d points - %s", a->points, a->description);
+        s_menu_items[n++] = (RecompRuntimeUiItem){
+            .key = s_ach_menu_keys[i], .section = "Achievements", .label = a->title,
+            .description = s_ach_menu_descs[i], .type = RECOMP_RUNTIME_UI_BOOL,
+            .minimum = 0, .maximum = 1, .step = 1 };
+    }
+    s_menu_item_count = n;
 }
 
 static int menu_get_value(void *ctx, const RecompRuntimeUiItem *it, int *out)
 {
     (void)ctx;
     if (!it || !it->key || !out) return 0;
-    int ci = cheat_index(it->key);
+    int ci = cheat_index_by_menu_key(it->key);
     if (ci >= 0) { *out = s_cheats[ci] ? 1 : 0; return 1; }
     if (!strcmp(it->key, "nm.warrior_form")) { *out = s_warrior_form; return 1; }
     if (!strncmp(it->key, "nm.ach.", 7)) {
@@ -212,7 +244,7 @@ static int menu_set_value(void *ctx, const RecompRuntimeUiItem *it, int v)
 {
     (void)ctx;
     if (!it || !it->key) return 0;
-    int ci = cheat_index(it->key);
+    int ci = cheat_index_by_menu_key(it->key);
     if (ci >= 0) {
         s_cheats[ci] = v != 0;
         if (s_cheats[ci]) nm_ach_mark_casual();
@@ -239,13 +271,8 @@ static const RecompRuntimeUiCallbacks k_menu_callbacks = {
 };
 #endif
 
-static const CycHostExtras k_extras = {
+static CycHostExtras s_extras = {
     .ctx = NULL,
-#ifdef CYC_WITH_RECOMP_UI
-    .menu_items = k_menu_items,
-    .menu_item_count = sizeof(k_menu_items) / sizeof(k_menu_items[0]),
-    .menu_callbacks = &k_menu_callbacks,
-#endif
     .load_setting = load_setting,
     .save_settings = save_settings,
     .power_on = power_on,
@@ -258,5 +285,11 @@ static const CycHostExtras k_extras = {
 
 const CycHostExtras *cyc_host_extras(void)
 {
-    return &k_extras;
+#ifdef CYC_WITH_RECOMP_UI
+    build_menu_items();
+    s_extras.menu_items = s_menu_items;
+    s_extras.menu_item_count = s_menu_item_count;
+    s_extras.menu_callbacks = &k_menu_callbacks;
+#endif
+    return &s_extras;
 }
