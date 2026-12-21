@@ -47,7 +47,7 @@ $additional = @{
     'licenses/rcheevos-LICENSE.txt' = Join-Path $root 'third_party/RecompAchievements/sdk/third_party/rcheevos/LICENSE'
     'licenses/cJSON-LICENSE.txt' = Join-Path $root 'third_party/RecompAchievements/sdk/third_party/cjson/LICENSE'
 }
-$readme = Get-Content -LiteralPath $readmePath -Raw
+$readme = Get-Content -LiteralPath $readmePath -Raw -Encoding UTF8
 $packager = Join-Path $engine 'tools/package_cycle_windows.ps1'
 $compilerMatch = [regex]::Match($cache, '(?m)^CMAKE_CXX_COMPILER:[^=]*=(.*?)\r?$')
 $compiler = if ($compilerMatch.Success) { $compilerMatch.Groups[1].Value.Trim() } else { '' }

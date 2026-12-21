@@ -3,7 +3,9 @@ project(NightmareOnElmStreetRecomp C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
-set(NESRECOMP_GAME_VERSION "1.0.2" CACHE STRING "Game release version")
+# One source for the release version. FORCE replaces a stale cached value in
+# older build trees, so a version bump always reaches the next build.
+set(NESRECOMP_GAME_VERSION "1.0.2" CACHE STRING "Game release version" FORCE)
 
 set(NESRECOMP_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/nesrecomp" CACHE PATH "NESRecomp engine checkout")
 set(NESRECOMP_ROM "" CACHE FILEPATH "A Nightmare on Elm Street (USA) NES ROM (not distributed)")
