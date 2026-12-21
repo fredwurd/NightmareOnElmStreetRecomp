@@ -18,6 +18,9 @@
 #include "cyc_ui.h"
 #include "recomp_runtime_ui.h"
 #endif
+#ifdef CYC_WITH_SDL
+#include <SDL.h>
+#endif
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -305,6 +308,13 @@ static CycHostExtras s_extras = {
 
 const CycHostExtras *cyc_host_extras(void)
 {
+#ifdef CYC_WITH_SDL
+    /* Match the launcher's controller layout: read physical positions, not
+     * printed labels. SDL defaults Switch Pro to labels (A right, B bottom),
+     * which swaps NES A/B. RecompLauncher sets NESRECOMP_NO_LAUNCHER=1, so
+     * the recomp-ui launcher window that sets this hint is skipped. */
+    SDL_SetHintWithPriority(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0", SDL_HINT_DEFAULT);
+#endif
 #ifdef CYC_WITH_RECOMP_UI
     build_menu_items();
     s_extras.menu_items = s_menu_items;
